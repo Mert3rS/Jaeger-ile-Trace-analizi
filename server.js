@@ -1,9 +1,6 @@
-'use strict';
-
-// Gerekli modülleri import et
-const express = require('express');
-const { createClient } = require('redis');
-const { trace, SpanStatusCode } = require('@opentelemetry/api');
+import express from 'express';
+import { createClient } from 'redis';
+import { trace, SpanStatusCode } from '@opentelemetry/api';
 
 const app = express();
 const port = process.env.PORT || 8081;
@@ -14,9 +11,7 @@ const redisPort = process.env.REDIS_PORT || 6379;
 const client = createClient({ url: `redis://${redisHost}:${redisPort}` });
 client.on('error', (err) => console.error('Redis error', err));
 
-(async () => {
-    await client.connect();
-})();
+await client.connect(); // Top-level await artık ES Module ile çalışır
 
 // Anasayfa route'u
 app.get('/', async (req, res) => {
@@ -38,7 +33,7 @@ app.get('/', async (req, res) => {
     });
 });
 
-// Bilinçli hata oluşturma endpoint'i (trace'te ERROR görmek için)
+// Bilinçli hata oluşturma endpoint'i
 app.get('/error', (req, res) => {
     const tracer = trace.getTracer('counter-tracer');
     tracer.startActiveSpan('business.error-demo', (span) => {
@@ -54,6 +49,11 @@ app.get('/error', (req, res) => {
         }
     });
 });
+
+// Redis test için değer set/get
+const testValue = await client.get('test');
+console.log('Redis test value:', testValue);
+await client.set('test', 'ok');
 
 app.listen(port, () => {
     console.log(`Counter app listening on port ${port}`);
