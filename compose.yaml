@@ -1,0 +1,57 @@
+version: '3.9'
+
+services:
+  jaeger:
+    image: jaegertracing/all-in-one:latest
+    container_name: jaeger
+    ports:
+      - "16686:16686" # Jaeger UI
+      - "14250:14250" # gRPC (Collector -> Jaeger)
+    environment:
+      - COLLECTOR_OTLP_ENABLED=true
+    networks:
+      - otel
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:latest
+    container_name: otel-collector
+    command: ["--config=/etc/otel-collector-config.yaml"]
+    volumes:
+      - ./otel-collector-config.yaml:/etc/otel-collector-config.yaml:ro
+    ports:
+      - "4317:4317" # OTLP gRPC (App -> Collector)
+      - "4318:4318" # OTLP HTTP (opsiyonel)
+    depends_on:
+      - jaeger
+    networks:
+      - otel
+
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    ports:
+      - "6379:6379"
+    networks:
+      - otel
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: counter-app
+    environment:
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4317
+      - OTEL_SERVICE_NAME=counter-service
+      - OTEL_SERVICE_ENV=dev
+    ports:
+      - "8081:8081"  # Portu 8081 olarak değiştirdim
+    depends_on:
+      - redis
+      - otel-collector
+    networks:
+      - otel
+
+networks:
+  otel:
