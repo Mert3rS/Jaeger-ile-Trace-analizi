@@ -7,14 +7,14 @@
       "start": "node server.js"
     },
     "dependencies": {
-      "express": "^latest",
-      "redis": "^latest",
-      "@opentelemetry/api": "^latest",
-      "@opentelemetry/sdk-node": "^latest",
-      "@opentelemetry/auto-instrumentations-node": "^latest",
-      "@opentelemetry/exporter-trace-otlp-grpc": "^latest",
-      "@opentelemetry/resources": "^latest",
-      "@opentelemetry/semantic-conventions": "^latest"
+      "express": "^4.18.2",
+      "redis": "^4.6.7",
+      "@opentelemetry/api": "^1.9.0",
+      "@opentelemetry/sdk-node": "^0.54.0",
+      "@opentelemetry/auto-instrumentations-node": "^0.52.1",
+      "@opentelemetry/exporter-trace-otlp-grpc": "^0.54.0",
+      "@opentelemetry/resources": "^1.9.0",
+      "@opentelemetry/semantic-conventions": "^1.9.0"
     }
   }
   
